@@ -104,4 +104,25 @@ test.group('Transport - Buffer', (group) => {
 
     assert.equal(receivedLogs.length, 50)
   })
+
+  test('should preserve falsy propsToLabels values as strings', async ({ assert }) => {
+    const transport = pinoLoki({
+      host: 'http://localhost:3100',
+      batching: false,
+      propsToLabels: ['zero', 'disabled', 'count'],
+    })
+
+    const logger = pino({ level: 'info' }, transport)
+    logger.info({ zero: 0, disabled: false, count: 7 }, 'labels')
+
+    await setTimeout(50)
+    transport.end()
+    await setTimeout(50)
+
+    assert.equal(receivedLogs.length, 1)
+    assert.equal(receivedLogs[0].stream.level, 'info')
+    assert.equal(receivedLogs[0].stream.zero, '0')
+    assert.equal(receivedLogs[0].stream.disabled, 'false')
+    assert.equal(receivedLogs[0].stream.count, '7')
+  })
 })

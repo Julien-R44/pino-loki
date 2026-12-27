@@ -70,12 +70,19 @@ export class LogBuilder {
     const labels: Record<string, string> = {}
 
     for (const prop of this.#propsToLabels) {
-      if (log[prop]) {
-        labels[prop] = log[prop]
-      }
+      const value = log[prop]
+      if (value === undefined || value === null) continue
+
+      labels[prop] = this.#stringifyValue(value)
     }
 
     return labels
+  }
+
+  #stringifyValue(value: unknown): string {
+    if (typeof value === 'string') return value
+    if (typeof value === 'object' && value !== null) return JSON.stringify(value) ?? String(value)
+    return String(value)
   }
 
   /**
@@ -92,9 +99,7 @@ export class LogBuilder {
 
     const result: Record<string, string> = {}
     for (const [key, value] of Object.entries(meta)) {
-      if (typeof value === 'string') result[key] = value
-      else if (typeof value === 'object' && value !== null) result[key] = JSON.stringify(value)
-      else result[key] = String(value)
+      result[key] = this.#stringifyValue(value)
     }
 
     return result
