@@ -95,7 +95,9 @@ test.group('Log Builder', () => {
   })
 
   test('Props to label', ({ assert }) => {
-    const logBuilder = new LogBuilder({ propsToLabels: ['appId', 'buildId'] })
+    const logBuilder = new LogBuilder({
+      propsToLabels: ['appId', 'buildId', 'zero', 'disabled', 'empty', 'missing'],
+    })
 
     const log: PinoLog = {
       hostname: 'localhost',
@@ -105,14 +107,21 @@ test.group('Log Builder', () => {
       v: 1,
       appId: 123,
       buildId: 'aaaa',
+      zero: 0,
+      disabled: false,
+      empty: '',
     }
     const lokiLog = logBuilder.build({
       log,
       replaceTimestamp: true,
       additionalLabels: { application: 'MY-APP' },
     })
-    assert.equal(lokiLog.stream.appId, 123)
+    assert.equal(lokiLog.stream.appId, '123')
     assert.equal(lokiLog.stream.buildId, 'aaaa')
+    assert.equal(lokiLog.stream.zero, '0')
+    assert.equal(lokiLog.stream.disabled, 'false')
+    assert.equal(lokiLog.stream.empty, '')
+    assert.notProperty(lokiLog.stream, 'missing')
   })
 
   test('should not modify nanoseconds timestamps', ({ assert }) => {
